@@ -1,0 +1,27 @@
+name: Omega_Ghost_Server
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Setup Shiva Network Banner
+      run: |
+        sudo apt-get update && sudo apt-get install -y figlet
+        # 'slant' स्टाइल का इस्तेमाल कर रहा हूँ जो सबसे मस्त दिखता है
+        figlet -f slant "SHIVA NETWORK" > banner.txt
+        echo "==========================================" >> banner.txt
+        echo "   🚀 POWERED BY OMEGA PRIVATE CLOUD 🚀   " >> banner.txt
+        echo "   🛡️ ANONYMOUS & SECURE SSH TUNNEL 🛡️   " >> banner.txt
+        echo "==========================================" >> banner.txt
+        
+        sudo mv banner.txt /etc/ssh/banner.txt
+        echo "Banner /etc/ssh/banner.txt" | sudo tee -a /etc/ssh/sshd_config
+        
+        # SSH User और Password (omega:omega123)
+        sudo useradd -m omega && echo "omega:omega123" | sudo chpasswd
+        sudo service ssh restart
+        
+    - name: Launching Ghost Tunnel
+      uses: mxschmitt/action-tmate@v3
+      
